@@ -1673,7 +1673,21 @@ function App(){
     })();
   },[]);
 
-  const handleLogin=id=>{const u=data.users.find(x=>x.id===id);setCurUser(u);setStatus('app');};
+  // Pred prihlásením appka dostane len zoznam mien; úplné dáta sa načítajú až s platným tokenom
+  const handleLogin=async id=>{
+    const pre=data.users.find(x=>x.id===id);
+    setStatus('loading');
+    try{
+      const d=await apiGet('init');
+      setData(d);
+      setCurUser(d.users.find(x=>x.id===id)||pre);
+      setStatus('app');
+    }catch(e){
+      sessionToken=null;
+      setStatus('login');
+      showToast('Načítanie dát zlyhalo: '+e.message,'err');
+    }
+  };
 
   // ─── ZDIEĽANIE MEDZI POUŽÍVATEĽMI – polling + ochrana pred prepísaním rozpracovaných zmien ───
   // pendingRef ráta koľko zápisov (apiPost) práve prebieha. Kým je >0, poll neprepíše lokálny stav,
@@ -1816,7 +1830,7 @@ function App(){
           </div>
           {!isMobile&&<div style={{width:1,height:24,background:'#E2E6F0'}}/>}
           <DarkToggle dark={dark} setDark={setDark}/>
-          <Btn size="sm" onClick={()=>{setCurUser(null);setStatus('login');}}>{isMobile?'⏻':'Odhlásiť'}</Btn>
+          <Btn size="sm" onClick={()=>{sessionToken=null;setCurUser(null);setStatus('login');}}>{isMobile?'⏻':'Odhlásiť'}</Btn>
         </div>
       </header>
 
